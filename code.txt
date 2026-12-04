@@ -1,0 +1,542 @@
+# Import the copy module to create independent copies of objects
+import copy
+
+
+# ==========================================
+# Class 1: DeliveryAddress
+# ==========================================
+
+# This class represents the destination address of a shipment.
+
+class DeliveryAddress:
+
+    # Constructor: called automatically when a new object is created.
+    # It receives the city, street, and building number.
+    # self refers to the current object.
+
+    def __init__(self, city, street, buildingNumber):
+
+        self.City = city
+        self.Street = street
+        self.BuildingNumber = buildingNumber
+
+    # This method combines all address information
+    # and returns the full address as a single string.
+
+    def GetFullAddress(self):
+
+        return f"{self.BuildingNumber} {self.Street}, {self.City}"
+
+
+# ==========================================
+# Class 2: Shipment
+# ==========================================
+
+# This class represents a shipment and contains
+# its information, destination, and delivery cost.
+
+class Shipment:
+
+    # Constructor: initializes the shipment information.
+
+    def __init__(self, trackingCode, description,
+                 weight, deliveryFee, destination):
+
+        # Private attribute: cannot be directly accessed
+        # using its original name from outside the class.
+        self.__TrackingCode = trackingCode
+
+        # Use the Description setter to validate the description.
+        self.Description = description
+
+        # Use the Weight setter to validate the weight.
+        self.Weight = weight
+
+        # Initialize the private delivery fee with zero.
+        self.__DeliveryFee = 0
+
+        # Update the delivery fee only if it is valid.
+        self.UpdateDeliveryFee(deliveryFee)
+
+        # Public attribute containing a DeliveryAddress object.
+        self.Destination = destination
+
+
+    # ------------------------------------------
+    # TrackingCode Property (Read-only)
+    # ------------------------------------------
+
+    # @property allows us to access a method like an attribute.
+    # This getter returns the private tracking code.
+    # There is no setter because the tracking code is read-only.
+
+    @property
+    def TrackingCode(self):
+
+        return self.__TrackingCode
+
+
+    # ------------------------------------------
+    # Description Property (Getter and Setter)
+    # ------------------------------------------
+
+    # The getter returns the private description.
+
+    @property
+    def Description(self):
+
+        return self.__Description
+
+    # The setter allows us to change the description
+    # after checking that the entered value is valid.
+
+    @Description.setter
+    def Description(self, value):
+
+        # isinstance checks whether the value is a string.
+        # strip() removes spaces from the beginning and end.
+        # The condition prevents empty descriptions.
+
+        if isinstance(value, str) and value.strip() != "":
+
+            # Store the value if it is valid.
+            self.__Description = value
+
+        else:
+
+            # Raise an error if the description is invalid.
+            raise ValueError("Description cannot be empty.")
+
+
+    # ------------------------------------------
+    # Weight Property (Getter and Setter)
+    # ------------------------------------------
+
+    # The getter returns the private weight.
+
+    @property
+    def Weight(self):
+
+        return self.__Weight
+
+    # The setter validates the weight before storing it.
+
+    @Weight.setter
+    def Weight(self, value):
+
+        # The shipment weight must be greater than zero.
+
+        if value > 0:
+
+            # Store the weight if it is valid.
+            self.__Weight = value
+
+        else:
+
+            # Raise an error if the weight is zero or negative.
+            raise ValueError("Weight must be greater than 0.")
+
+
+    # ------------------------------------------
+    # DeliveryFee Property (Public Getter)
+    # ------------------------------------------
+
+    # This getter allows the user to read the delivery fee.
+    # There is no public setter, so the fee cannot be
+    # changed directly through this property.
+
+    @property
+    def DeliveryFee(self):
+
+        return self.__DeliveryFee
+
+
+    # ------------------------------------------
+    # EstimatedCost Property (Calculated Property)
+    # ------------------------------------------
+
+    # This property calculates the total shipment cost.
+    # Formula: Delivery Fee + (Weight * 5)
+    # We calculate the cost whenever it is requested
+    # instead of storing it in a separate variable.
+
+    @property
+    def EstimatedCost(self):
+
+        return self.DeliveryFee + (self.Weight * 5)
+
+
+    # ------------------------------------------
+    # UpdateDeliveryFee Method
+    # ------------------------------------------
+
+    # This method allows the delivery fee to be updated
+    # only when the new fee is greater than zero.
+
+    def UpdateDeliveryFee(self, newFee):
+
+        if newFee > 0:
+
+            # Replace the old fee with the new valid fee.
+            self.__DeliveryFee = newFee
+
+        # If the new fee is zero or negative,
+        # the current delivery fee remains unchanged.
+
+
+    # ------------------------------------------
+    # PrintShipment Method
+    # ------------------------------------------
+
+    # This method displays all shipment information,
+    # including the destination and estimated cost.
+
+    def PrintShipment(self):
+
+        print(f"Tracking Code: {self.TrackingCode}")
+
+        print(f"Description: {self.Description}")
+
+        # :g displays numbers without unnecessary decimal zeros.
+        # For example, 3.0 will be displayed as 3.
+
+        print(f"Weight: {self.Weight:g} KG")
+
+        print(f"Delivery Fee: {self.DeliveryFee:g} EGP")
+
+        # Destination is an object of the DeliveryAddress class.
+        # We call GetFullAddress() to display the complete address.
+
+        print(f"Destination: {self.Destination.GetFullAddress()}")
+
+        # Display the calculated estimated cost.
+
+        print(f"Estimated Cost: {self.EstimatedCost:g} EGP")
+
+
+# ==========================================
+# Class 3: DeliveryCenter
+# ==========================================
+
+# This class manages and stores shipments.
+# The delivery center can store a maximum of 10 shipments.
+
+class DeliveryCenter:
+
+    # Constructor: creates an empty delivery center.
+
+    def __init__(self):
+
+        # Create a private list with 10 empty positions.
+        # None means that the position does not contain a shipment.
+        # The available indexes are from 0 to 9.
+
+        self.__shipments = [None] * 10
+
+
+    # ------------------------------------------
+    # Indexer Getter
+    # ------------------------------------------
+
+    # __getitem__ is a special Python method.
+    # It allows us to access a shipment using an index.
+    # Example: center[0]
+
+    def __getitem__(self, index):
+
+        # Check that the index is within the valid range.
+        # len() returns the number of positions in the list.
+
+        if 0 <= index < len(self.__shipments):
+
+            # Return the shipment stored at this position.
+            return self.__shipments[index]
+
+        # Return None if the index is invalid.
+        return None
+
+
+    # ------------------------------------------
+    # Indexer Setter
+    # ------------------------------------------
+
+    # __setitem__ is a special Python method.
+    # It allows us to replace a shipment using an index.
+    # Example: center[0] = newShipment
+
+    def __setitem__(self, index, shipment):
+
+        # Check that the index is valid.
+
+        if 0 <= index < len(self.__shipments):
+
+            # Replace the shipment at the specified position.
+            self.__shipments[index] = shipment
+
+        # If the index is invalid, do nothing.
+
+
+    # ------------------------------------------
+    # AddShipment Method
+    # ------------------------------------------
+
+    # This method adds a shipment to the first available
+    # position in the delivery center.
+
+    def AddShipment(self, shipment):
+
+        # Loop through all 10 positions in the list.
+
+        for i in range(len(self.__shipments)):
+
+            # Check whether the current position is empty.
+
+            if self.__shipments[i] is None:
+
+                # Store the shipment in the empty position.
+                self.__shipments[i] = shipment
+
+                # Return True to indicate successful addition.
+                # return also stops the execution of the method.
+                return True
+
+        # If no empty position is found, the center is full.
+        # Return False to indicate that the shipment was not added.
+
+        return False
+
+
+# ==========================================
+# Main Program
+# ==========================================
+
+# The main function controls the execution of the program.
+# It connects the three classes together.
+
+def main():
+
+    # Create an object from the DeliveryCenter class.
+    # Initially, the delivery center contains 10 empty positions.
+
+    center = DeliveryCenter()
+
+
+    # ------------------------------------------
+    # Step 1: Read Three Shipments
+    # ------------------------------------------
+
+    # The loop repeats three times.
+    # i takes the values 0, 1, and 2.
+
+    for i in range(3):
+
+        # i + 1 displays shipment numbers 1, 2, and 3.
+        # \n starts a new line.
+
+        print(f"\nEnter Shipment {i + 1} Data")
+
+        # Read the tracking code as a string.
+        trackingCode = input("Tracking Code: ")
+
+        # Read the shipment description as a string.
+        description = input("Description: ")
+
+        # Convert the entered weight from a string to a float.
+        # float allows decimal numbers such as 2.5.
+        weight = float(input("Weight: "))
+
+        # Convert the delivery fee to a float.
+        deliveryFee = float(input("Delivery Fee: "))
+
+        # Read the destination city.
+        city = input("City: ")
+
+        # Read the destination street.
+        street = input("Street: ")
+
+        # Convert the building number to an integer.
+        buildingNumber = int(input("Building Number: "))
+
+
+        # ------------------------------------------
+        # Step 2: Create a DeliveryAddress Object
+        # ------------------------------------------
+
+        # Pass the address information to the constructor
+        # of the DeliveryAddress class.
+
+        destination = DeliveryAddress(
+            city, street, buildingNumber
+        )
+
+
+        # ------------------------------------------
+        # Step 3: Create a Shipment Object
+        # ------------------------------------------
+
+        # Pass all shipment information to the constructor.
+        # The destination is a DeliveryAddress object.
+
+        shipment = Shipment(
+            trackingCode,
+            description,
+            weight,
+            deliveryFee,
+            destination
+        )
+
+
+        # ------------------------------------------
+        # Step 4: Add the Shipment to DeliveryCenter
+        # ------------------------------------------
+
+        # AddShipment() returns True if the shipment
+        # was added successfully.
+
+        if center.AddShipment(shipment):
+
+            print("\nShipment added successfully.")
+
+        else:
+
+            # Display this message if there are no empty positions.
+
+            print("\nDelivery Center is full.")
+
+
+    # ------------------------------------------
+    # Step 5: Display All Three Shipments
+    # ------------------------------------------
+
+    print("\n--- All Shipments ---")
+
+    # Loop through the first three positions.
+
+    for i in range(3):
+
+        # Access the shipment using the indexer getter.
+        # Python automatically calls the __getitem__ method.
+
+        shipment = center[i]
+
+        # Make sure the position contains a shipment
+        # before calling the PrintShipment method.
+
+        if shipment is not None:
+
+            # Display all information about the shipment.
+
+            shipment.PrintShipment()
+
+            # Print a separator between shipments.
+
+            print("------------------------")
+
+
+    # ------------------------------------------
+    # Step 6: Search for a Shipment
+    # ------------------------------------------
+
+    # Ask the user to enter the tracking code
+    # of the shipment they want to find.
+
+    searchCode = input(
+        "\nEnter a tracking code to search: "
+    )
+
+    # Boolean variable used to determine whether
+    # the requested shipment has been found.
+    # Initially, we assume it has not been found.
+
+    found = False
+
+    # Search through all 10 positions in the delivery center.
+
+    for i in range(10):
+
+        # Retrieve the shipment using the indexer.
+
+        shipment = center[i]
+
+        # Make sure that the current position is not empty.
+
+        if shipment is not None:
+
+            # Compare the stored tracking code
+            # with the tracking code entered by the user.
+
+            if shipment.TrackingCode == searchCode:
+
+                # Display the tracking code and description
+                # if the matching shipment is found.
+
+                print(
+                    f"Shipment found: "
+                    f"{shipment.TrackingCode} - "
+                    f"{shipment.Description}"
+                )
+
+                # Display the complete shipment information.
+
+                shipment.PrintShipment()
+
+                # Change the found variable to True.
+
+                found = True
+
+                # Stop searching because the shipment was found.
+
+                break
+
+    # If found is still False after searching,
+    # no shipment matches the entered tracking code.
+
+    if not found:
+
+        print("Shipment not found.")
+
+
+    # ------------------------------------------
+    # Step 7: Demonstrate Address Copy Behavior
+    # ------------------------------------------
+
+    print("\n--- Address Copy Demonstration ---")
+
+    # Create the original DeliveryAddress object.
+
+    address1 = DeliveryAddress("Cairo", "Tahrir Street", 15)
+
+    # Create a shallow copy of the original address.
+    # copy.copy() creates a separate object.
+    # It is sufficient here because the address contains
+    # only strings and an integer.
+
+    address2 = copy.copy(address1)
+
+    # Modify the city of the copied address.
+    # This change does not affect the original address.
+
+    address2.City = "Alexandria"
+
+    # Display the original address.
+
+    print("Original Address:", address1.GetFullAddress())
+
+    # Display the modified copied address.
+
+    print("Copied Address:", address2.GetFullAddress())
+
+
+# ==========================================
+# Program Starting Point
+# ==========================================
+
+# __name__ is a special variable in Python.
+# When this file is executed directly,
+# Python sets __name__ to "__main__".
+# This condition calls the main function only when
+# the file is executed directly, not when it is imported.
+
+if __name__ == "__main__":
+
+    main()
